@@ -74,7 +74,7 @@ dev = [
     "strict-kwargs==2026.11.14",
     "sybil[pytest]==10.2.0",
     "towncrier==26.9.0",
-    "ty==0.0.113",
+    "ty==0.0.114",
     "types-requests>=2.32.0",
     "vale==3.29.0.0",
     "vulture==2.16",
