@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterator, Mapping
+from dataclasses import dataclass
 from http import HTTPStatus
 from typing import TypeGuard
 
@@ -371,20 +372,28 @@ def _select_status_key(*, raw_responses: Mapping[str, object]) -> str:
     return next(iter(raw_responses), f"{HTTPStatus.OK.value}")
 
 
+@dataclass(frozen=True, kw_only=True)
+class _MockResponse:
+    """The status and body for a mocked operation."""
+
+    status_code: int | HTTPStatus
+    json_body: JsonValue
+
+
 @beartype
 def _get_response_body(
     *,
     operation: Operation,
     components: Components | None,
-) -> tuple[int | HTTPStatus, JsonValue]:
-    """Get (status_code, json_body) for the best response in an operation.
+) -> _MockResponse:
+    """Get the status and body for the best response in an operation.
 
     Prefers 200, then 201, then first 2xx, then first response.
     Uses example if present, else generates from schema.
     """
     raw_responses = operation.responses
     if raw_responses is None or len(raw_responses) == 0:
-        return HTTPStatus.OK, {}
+        return _MockResponse(status_code=HTTPStatus.OK, json_body={})
 
     status_key = _select_status_key(raw_responses=raw_responses)
 
@@ -402,18 +411,18 @@ def _get_response_body(
         components=components,
     )
     if response is None:
-        return default_status, {}
+        return _MockResponse(status_code=default_status, json_body={})
 
     content = response.content
     if content is None:
-        return default_status, {}
+        return _MockResponse(status_code=default_status, json_body={})
     media = content.get("application/json")
     if media is None:
-        return default_status, {}
+        return _MockResponse(status_code=default_status, json_body={})
 
     example = _get_example_from_content(media_type=media, components=components)
     if example is not None:
-        return default_status, example
+        return _MockResponse(status_code=default_status, json_body=example)
 
     schema_or_ref = media.media_type_schema
     if schema_or_ref is not None:
@@ -422,19 +431,31 @@ def _get_response_body(
             components=components,
         )
         if resolved is not None:
-            return default_status, _generate_from_schema(
-                schema=resolved,
-                components=components,
+            return _MockResponse(
+                status_code=default_status,
+                json_body=_generate_from_schema(
+                    schema=resolved,
+                    components=components,
+                ),
             )
-    return default_status, {}
+    return _MockResponse(status_code=default_status, json_body={})
+
+
+@dataclass(frozen=True, kw_only=True)
+class _MockOperation:
+    """An OpenAPI operation and the route it handles."""
+
+    path: str
+    method: str
+    operation: Operation
 
 
 @beartype
 def _iter_operations(
     *,
     parsed: OpenAPI,
-) -> Iterator[tuple[str, str, Operation]]:
-    """Yield (path, method, Operation) from a parsed OpenAPI model."""
+) -> Iterator[_MockOperation]:
+    """Yield operations and their routes from a parsed OpenAPI model."""
     paths = parsed.paths
     if paths is None:
         return
@@ -451,7 +472,7 @@ def _iter_operations(
         )
         for method, operation in operations:
             if operation is not None:
-                yield path, method, operation
+                yield _MockOperation(path=path, method=method, operation=operation)
 
 
 @beartype
@@ -473,11 +494,15 @@ def add_openapi_to_respx(
 
     components = parsed.components
 
-    for path, method, operation in _iter_operations(parsed=parsed):
-        status_code, json_body = _get_response_body(
-            operation=operation,
+    for route in _iter_operations(parsed=parsed):
+        path = route.path
+        method = route.method
+        response = _get_response_body(
+            operation=route.operation,
             components=components,
         )
+        status_code = response.status_code
+        json_body = response.json_body
         if "{" in path:
             path_pattern = _path_to_pattern(path=path)
             _ = mock_obj.route(
@@ -537,11 +562,15 @@ def create_httpx2_transport(
     parsed = _parse_spec(spec=spec)
     if parsed is not None:
         components = parsed.components
-        for path, method, operation in _iter_operations(parsed=parsed):
-            status_code, json_body = _get_response_body(
-                operation=operation,
+        for route in _iter_operations(parsed=parsed):
+            path = route.path
+            method = route.method
+            response = _get_response_body(
+                operation=route.operation,
                 components=components,
             )
+            status_code = response.status_code
+            json_body = response.json_body
             code = (
                 int(status_code) if isinstance(status_code, HTTPStatus) else status_code
             )
@@ -598,11 +627,15 @@ def add_openapi_to_responses(
     add_fn = mock.add if mock is not None else responses.add
     components = parsed.components
 
-    for path, method, operation in _iter_operations(parsed=parsed):
-        status_code, json_body = _get_response_body(
-            operation=operation,
+    for route in _iter_operations(parsed=parsed):
+        path = route.path
+        method = route.method
+        response = _get_response_body(
+            operation=route.operation,
             components=components,
         )
+        status_code = response.status_code
+        json_body = response.json_body
         code = int(status_code) if isinstance(status_code, HTTPStatus) else status_code
         url_pattern = _path_to_url_pattern(base_url=base_url, path=path)
         if method == "head":
