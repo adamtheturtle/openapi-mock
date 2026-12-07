@@ -194,6 +194,7 @@ ignore_names = [
     "base_url",
     # Sphinx
     "copybutton_exclude",
+    "coverage_modules",
     "create_httpx2_transport",
     "extensions",
     "html_show_copyright",
