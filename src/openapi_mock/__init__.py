@@ -559,7 +559,7 @@ def create_httpx2_transport(
         base_url: Base URL for all routes.
 
     Returns:
-        httpx2.MockTransport: A mock transport for ``httpx2.Client`` or
+        A mock transport for ``httpx2.Client`` or
             ``httpx2.AsyncClient``.
     """
     routes: list[tuple[str, re.Pattern[str], int, JsonValue]] = []
