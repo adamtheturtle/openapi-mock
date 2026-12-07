@@ -584,7 +584,7 @@ def create_httpx2_transport(
                 )
             )
 
-    def handler(request: httpx2.Request) -> httpx2.Response:
+    def handler(request: httpx2.Request, /) -> httpx2.Response:
         """Return the generated response for a matching OpenAPI operation."""
         for method, url_pattern, status_code, json_body in routes:
             if (
