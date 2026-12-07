@@ -118,5 +118,3 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: openapi-mock
 """
-
-coverage_modules = ["openapi_mock"]
