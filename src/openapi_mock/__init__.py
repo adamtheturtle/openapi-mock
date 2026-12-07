@@ -484,9 +484,10 @@ def add_openapi_to_respx(
 ) -> None:
     """Add mock routes from an OpenAPI spec to a respx mock/router.
 
-    :param mock_obj: The respx MockRouter or Router to add routes to.
-    :param spec: OpenAPI 3.0 or 3.1 spec as a dict (from JSON or YAML).
-    :param base_url: Base URL for all routes. Must match ``respx.mock()``.
+    Args:
+        mock_obj: The respx MockRouter or Router to add routes to.
+        spec: OpenAPI 3.0 or 3.1 spec as a dict (from JSON or YAML).
+        base_url: Base URL for all routes. Must match ``respx.mock()``.
     """
     parsed = _parse_spec(spec=spec)
     if parsed is None:
@@ -553,10 +554,13 @@ def create_httpx2_transport(
     response as the respx and responses backends. Unmatched requests raise
     :class:`httpx2.ConnectError` locally rather than reaching the network.
 
-    :param spec: OpenAPI 3.0 or 3.1 spec as a dict (from JSON or YAML).
-    :param base_url: Base URL for all routes.
-    :return: A mock transport for ``httpx2.Client`` or
-        ``httpx2.AsyncClient``.
+    Args:
+        spec: OpenAPI 3.0 or 3.1 spec as a dict (from JSON or YAML).
+        base_url: Base URL for all routes.
+
+    Returns:
+        httpx2.MockTransport: A mock transport for ``httpx2.Client`` or
+            ``httpx2.AsyncClient``.
     """
     routes: list[tuple[str, re.Pattern[str], int, JsonValue]] = []
     parsed = _parse_spec(spec=spec)
@@ -614,11 +618,12 @@ def add_openapi_to_responses(
     Use with ``@responses.activate`` or the ``responses`` pytest fixture.
     When using ``with responses.RequestsMock() as rsps``, pass ``mock=rsps``.
 
-    :param spec: OpenAPI 3.0 or 3.1 spec as a dict (from JSON or YAML).
-    :param base_url: Base URL for all routes (e.g. ``https://api.example.com``).
-    :param mock: Optional RequestsMock instance. If given, routes are added to
-        this mock instead of the default. Use when using ``responses.RequestsMock``
-        as a context manager.
+    Args:
+        spec: OpenAPI 3.0 or 3.1 spec as a dict (from JSON or YAML).
+        base_url: Base URL for all routes (e.g. ``https://api.example.com``).
+        mock: Optional RequestsMock instance. If given, routes are added to
+            this mock instead of the default. Use when using ``responses.RequestsMock``
+            as a context manager.
     """
     parsed = _parse_spec(spec=spec)
     if parsed is None:
