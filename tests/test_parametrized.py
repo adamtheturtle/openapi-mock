@@ -204,7 +204,7 @@ def test_httpx2_transport_supports_async_clients() -> None:
     argnames=("method", "path"),
     argvalues=[("POST", "/pets"), ("GET", "/missing")],
 )
-def test_httpx2_transport_rejects_unmatched_requests(method: str, path: str) -> None:
+def test_httpx2_transport_rejects_unmatched_requests(*, method: str, path: str) -> None:
     """Unmatched HTTPX2 requests fail locally without network access."""
     spec: Mapping[str, object] = {
         "openapi": "3.0.0",
@@ -223,7 +223,7 @@ def test_httpx2_transport_rejects_unmatched_requests(method: str, path: str) -> 
 
 
 @_BACKEND
-def test_empty_responses_returns_200_empty(backend: str) -> None:
+def test_empty_responses_returns_200_empty(*, backend: str) -> None:
     """Operation with empty responses returns 200 and empty body."""
     spec: Mapping[str, object] = {
         "openapi": "3.0.0",
@@ -242,7 +242,7 @@ def test_empty_responses_returns_200_empty(backend: str) -> None:
 
 
 @_BACKEND
-def test_simple_path(backend: str) -> None:
+def test_simple_path(*, backend: str) -> None:
     """A simple GET path is mocked (both backends)."""
     spec = {
         "openapi": "3.0.0",
@@ -273,7 +273,7 @@ def test_simple_path(backend: str) -> None:
 
 
 @_BACKEND
-def test_simple_path_description_only(backend: str) -> None:
+def test_simple_path_description_only(*, backend: str) -> None:
     """A simple GET path with description only returns 200 and empty body."""
     spec = {
         "openapi": "3.0.0",
@@ -296,7 +296,7 @@ def test_simple_path_description_only(backend: str) -> None:
 
 
 @_BACKEND
-def test_yaml_integer_status_keys(backend: str) -> None:
+def test_yaml_integer_status_keys(*, backend: str) -> None:
     """YAML unquoted status keys (200:) become ints; must not crash."""
     spec = {
         "openapi": "3.0.0",
@@ -337,13 +337,13 @@ def test_yaml_integer_status_keys(backend: str) -> None:
         pytest.param({"paths": {"/pets": {"get": "invalid"}}}, id="non_dict_operation"),
     ],
 )
-def test_setup_does_not_crash(backend: str, spec: Mapping[str, object]) -> None:
+def test_setup_does_not_crash(*, backend: str, spec: Mapping[str, object]) -> None:
     """Invalid or non-standard spec inputs are skipped without crashing."""
     _setup(backend=backend, spec=spec, base_url=BASE_URL)
 
 
 @_BACKEND
-def test_uses_example_when_present(backend: str) -> None:
+def test_uses_example_when_present(*, backend: str) -> None:
     """Response example is used when present in spec."""
     spec = {
         "openapi": "3.0.0",
@@ -381,7 +381,7 @@ def test_uses_example_when_present(backend: str) -> None:
 
 
 @_BACKEND
-def test_uses_examples_when_no_example(backend: str) -> None:
+def test_uses_examples_when_no_example(*, backend: str) -> None:
     """OpenAPI 3.1: examples (plural) - use first example's value."""
     spec = {
         "openapi": "3.1.0",
@@ -439,7 +439,7 @@ def test_uses_examples_when_no_example(backend: str) -> None:
     ],
 )
 def test_examples_fallback_to_schema(
-    backend: str, examples: Mapping[str, object]
+    *, backend: str, examples: Mapping[str, object]
 ) -> None:
     """OpenAPI 3.1: examples without a usable value falls back to schema."""
     spec = {
@@ -488,6 +488,7 @@ def test_examples_fallback_to_schema(
     ],
 )
 def test_non_json_example_falls_back_to_schema(
+    *,
     backend: str,
     example_content: Mapping[str, object],
 ) -> None:
@@ -529,7 +530,7 @@ def test_non_json_example_falls_back_to_schema(
 
 
 @_BACKEND
-def test_generates_from_schema_when_no_example(backend: str) -> None:
+def test_generates_from_schema_when_no_example(*, backend: str) -> None:
     """Mock data is generated from schema when no example is present."""
     spec = {
         "openapi": "3.0.0",
@@ -569,7 +570,7 @@ def test_generates_from_schema_when_no_example(backend: str) -> None:
 
 
 @_BACKEND
-def test_path_param(backend: str) -> None:
+def test_path_param(*, backend: str) -> None:
     """Path params are matched (respx natively, responses via regex)."""
     spec = {
         "openapi": "3.0.0",
@@ -602,7 +603,7 @@ def test_path_param(backend: str) -> None:
 
 
 @_BACKEND
-def test_path_with_dots(backend: str) -> None:
+def test_path_with_dots(*, backend: str) -> None:
     """Literal path segments (e.g. v1.0) match exactly."""
     spec = {
         "openapi": "3.0.0",
@@ -635,7 +636,7 @@ def test_path_with_dots(backend: str) -> None:
 
 
 @_BACKEND
-def test_schema_primitives(backend: str) -> None:
+def test_schema_primitives(*, backend: str) -> None:
     """All schema primitive types generate correct placeholders."""
     spec = {
         "openapi": "3.0.0",
@@ -677,7 +678,7 @@ def test_schema_primitives(backend: str) -> None:
 
 
 @_BACKEND
-def test_schema_type_array_openapi_31(backend: str) -> None:
+def test_schema_type_array_openapi_31(*, backend: str) -> None:
     """OpenAPI 3.1: type as array e.g. ['string', 'null'] uses first non-null."""
     spec = {
         "openapi": "3.1.0",
@@ -716,7 +717,7 @@ def test_schema_type_array_openapi_31(backend: str) -> None:
 
 
 @_BACKEND
-def test_array_without_items(backend: str) -> None:
+def test_array_without_items(*, backend: str) -> None:
     """Array schema without items returns empty array."""
     spec = {
         "openapi": "3.0.0",
@@ -749,7 +750,7 @@ def test_array_without_items(backend: str) -> None:
 
 
 @_BACKEND
-def test_post_path(backend: str) -> None:
+def test_post_path(*, backend: str) -> None:
     """A POST path is mocked (both backends)."""
     spec = {
         "openapi": "3.0.0",
@@ -792,6 +793,7 @@ def test_post_path(backend: str) -> None:
     ids=["put", "delete", "patch"],
 )
 def test_mutating_path(
+    *,
     backend: str,
     method: HTTPMethod,
     params: _RequestParams | None,
@@ -829,7 +831,7 @@ def test_mutating_path(
 
 
 @_BACKEND
-def test_prefers_201_response(backend: str) -> None:
+def test_prefers_201_response(*, backend: str) -> None:
     """201 is used when 200 is not available."""
     spec = {
         "openapi": "3.0.0",
@@ -862,7 +864,7 @@ def test_prefers_201_response(backend: str) -> None:
 
 
 @_BACKEND
-def test_query_params(backend: str) -> None:
+def test_query_params(*, backend: str) -> None:
     """URLs with query strings (e.g. ?limit=10) are matched."""
     spec = {
         "openapi": "3.0.0",
@@ -895,7 +897,7 @@ def test_query_params(backend: str) -> None:
 
 
 @_BACKEND
-def test_prefers_first_2xx_when_no_200_or_201(backend: str) -> None:
+def test_prefers_first_2xx_when_no_200_or_201(*, backend: str) -> None:
     """First 2xx status is used when 200/201 not present."""
     spec = {
         "openapi": "3.0.0",
@@ -940,7 +942,7 @@ def test_prefers_first_2xx_when_no_200_or_201(backend: str) -> None:
     ],
 )
 def test_missing_or_invalid_content_returns_empty(
-    backend: str, json_content: object
+    *, backend: str, json_content: object
 ) -> None:
     """Missing or invalid application/json content returns 200 with empty body."""
     spec = {
@@ -972,7 +974,7 @@ def test_missing_or_invalid_content_returns_empty(
 
 
 @_BACKEND
-def test_object_skips_non_dict_property_schema(backend: str) -> None:
+def test_object_skips_non_dict_property_schema(*, backend: str) -> None:
     """Object properties with non-dict schema are skipped."""
     spec = {
         "openapi": "3.0.0",
@@ -1011,7 +1013,7 @@ def test_object_skips_non_dict_property_schema(backend: str) -> None:
 
 
 @_BACKEND
-def test_response_not_dict_returns_empty(backend: str) -> None:
+def test_response_not_dict_returns_empty(*, backend: str) -> None:
     """When response value is not a dict, returns empty body."""
     spec = {
         "openapi": "3.0.0",
@@ -1038,7 +1040,7 @@ def test_response_not_dict_returns_empty(backend: str) -> None:
 
 
 @_BACKEND
-def test_non_standard_status_code_returns_int(backend: str) -> None:
+def test_non_standard_status_code_returns_int(*, backend: str) -> None:
     """Non-standard status codes (e.g. 522) fall back to int."""
     spec = {
         "openapi": "3.0.0",
@@ -1072,7 +1074,7 @@ def test_non_standard_status_code_returns_int(backend: str) -> None:
 
 
 @_BACKEND
-def test_default_response_key_when_no_2xx(backend: str) -> None:
+def test_default_response_key_when_no_2xx(*, backend: str) -> None:
     """Uses default response (mapped to 200) when only default exists."""
     spec = {
         "openapi": "3.0.0",
@@ -1106,7 +1108,7 @@ def test_default_response_key_when_no_2xx(backend: str) -> None:
 
 
 @_BACKEND
-def test_first_response_when_no_2xx(backend: str) -> None:
+def test_first_response_when_no_2xx(*, backend: str) -> None:
     """Uses first response when no 2xx status exists."""
     spec = {
         "openapi": "3.0.0",
@@ -1139,7 +1141,7 @@ def test_first_response_when_no_2xx(backend: str) -> None:
 
 
 @_BACKEND
-def test_skips_invalid(backend: str) -> None:
+def test_skips_invalid(*, backend: str) -> None:
     """Skips non-dict path items and non-HTTP methods."""
     spec: Mapping[str, object] = {
         "openapi": "3.0.0",
@@ -1169,7 +1171,7 @@ def test_skips_invalid(backend: str) -> None:
 
 
 @_BACKEND
-def test_nested_schema_generation(backend: str) -> None:
+def test_nested_schema_generation(*, backend: str) -> None:
     """Nested objects and arrays are generated from schema."""
     spec = {
         "openapi": "3.0.0",
@@ -1215,7 +1217,7 @@ def test_nested_schema_generation(backend: str) -> None:
 
 
 @_BACKEND
-def test_spec_with_info(backend: str) -> None:
+def test_spec_with_info(*, backend: str) -> None:
     """Spec with info field parses correctly."""
     spec = {
         "openapi": "3.0.0",
@@ -1250,14 +1252,14 @@ def test_spec_with_info(backend: str) -> None:
 
 
 @_BACKEND
-def test_no_paths_key(backend: str) -> None:
+def test_no_paths_key(*, backend: str) -> None:
     """Spec with no paths key does not crash."""
     spec: Mapping[str, object] = {"openapi": "3.0.0"}
     _setup(backend=backend, spec=spec, base_url=BASE_URL)
 
 
 @_BACKEND
-def test_operation_responses_not_dict(backend: str) -> None:
+def test_operation_responses_not_dict(*, backend: str) -> None:
     """Operation with non-dict responses is still registered."""
     spec = {
         "openapi": "3.0.0",
@@ -1271,7 +1273,7 @@ def test_operation_responses_not_dict(backend: str) -> None:
 
 
 @_BACKEND
-def test_path_item_unknown_key(backend: str) -> None:
+def test_path_item_unknown_key(*, backend: str) -> None:
     """Unknown keys (e.g. x-extensions) on path items are ignored."""
     spec = {
         "openapi": "3.0.0",
@@ -1311,6 +1313,7 @@ def test_path_item_unknown_key(backend: str) -> None:
     argvalues=[HTTPMethod.HEAD, HTTPMethod.OPTIONS, HTTPMethod.TRACE],
 )
 def test_head_options_and_trace_operations(
+    *,
     backend: str,
     method: HTTPMethod,
 ) -> None:
@@ -1342,7 +1345,7 @@ def test_head_options_and_trace_operations(
 
 
 @_BACKEND
-def test_unparseable_spec(backend: str) -> None:
+def test_unparseable_spec(*, backend: str) -> None:
     """Spec that fails model_validate after preprocessing does not crash."""
     spec: Mapping[str, object] = {
         "openapi": "3.0.0",
@@ -1353,7 +1356,7 @@ def test_unparseable_spec(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_schema_bad_prefix(backend: str) -> None:
+def test_ref_schema_bad_prefix(*, backend: str) -> None:
     """Schema $ref with unexpected prefix skips the property."""
     spec = {
         "openapi": "3.0.0",
@@ -1402,7 +1405,7 @@ def test_ref_schema_bad_prefix(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_array_items_unresolvable(backend: str) -> None:
+def test_ref_array_items_unresolvable(*, backend: str) -> None:
     """Array items with unresolvable $ref returns empty array."""
     spec = {
         "openapi": "3.0.0",
@@ -1441,7 +1444,7 @@ def test_ref_array_items_unresolvable(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_response_no_components(backend: str) -> None:
+def test_ref_response_no_components(*, backend: str) -> None:
     """Response $ref with no components returns empty body."""
     spec = {
         "openapi": "3.0.0",
@@ -1468,7 +1471,7 @@ def test_ref_response_no_components(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_response_bad_prefix(backend: str) -> None:
+def test_ref_response_bad_prefix(*, backend: str) -> None:
     """Response $ref with unexpected prefix returns empty body."""
     spec = {
         "openapi": "3.0.0",
@@ -1502,7 +1505,7 @@ def test_ref_response_bad_prefix(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_example_no_value(backend: str) -> None:
+def test_ref_example_no_value(*, backend: str) -> None:
     """Example $ref that resolves but has no value falls back to schema."""
     spec = {
         "openapi": "3.1.0",
@@ -1553,7 +1556,7 @@ def test_ref_example_no_value(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_example_no_components(backend: str) -> None:
+def test_ref_example_no_components(*, backend: str) -> None:
     """Example $ref with no components falls back to schema."""
     spec = {
         "openapi": "3.1.0",
@@ -1597,7 +1600,7 @@ def test_ref_example_no_components(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_example_bad_prefix(backend: str) -> None:
+def test_ref_example_bad_prefix(*, backend: str) -> None:
     """Example $ref with unexpected prefix falls back to schema."""
     spec = {
         "openapi": "3.1.0",
@@ -1648,7 +1651,7 @@ def test_ref_example_bad_prefix(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_response_double_ref(backend: str) -> None:
+def test_ref_response_double_ref(*, backend: str) -> None:
     """Response component that itself is a $ref returns empty body."""
     spec = {
         "openapi": "3.0.0",
@@ -1688,7 +1691,7 @@ def test_ref_response_double_ref(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_example_double_ref(backend: str) -> None:
+def test_ref_example_double_ref(*, backend: str) -> None:
     """Example component that itself is a $ref falls back to schema."""
     spec = {
         "openapi": "3.1.0",
@@ -1740,7 +1743,7 @@ def test_ref_example_double_ref(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_schema_in_response(backend: str) -> None:
+def test_ref_schema_in_response(*, backend: str) -> None:
     """Schema $ref in response content is resolved."""
     spec = {
         "openapi": "3.0.0",
@@ -1787,7 +1790,7 @@ def test_ref_schema_in_response(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_response(backend: str) -> None:
+def test_ref_response(*, backend: str) -> None:
     """Response $ref is resolved."""
     spec = {
         "openapi": "3.0.0",
@@ -1826,7 +1829,7 @@ def test_ref_response(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_nested_schema_property(backend: str) -> None:
+def test_ref_nested_schema_property(*, backend: str) -> None:
     """Schema property $ref is resolved."""
     spec = {
         "openapi": "3.0.0",
@@ -1875,7 +1878,7 @@ def test_ref_nested_schema_property(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_array_items(backend: str) -> None:
+def test_ref_array_items(*, backend: str) -> None:
     """Array items $ref is resolved."""
     spec = {
         "openapi": "3.0.0",
@@ -1922,7 +1925,7 @@ def test_ref_array_items(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_example(backend: str) -> None:
+def test_ref_example(*, backend: str) -> None:
     """Example $ref is resolved."""
     spec = {
         "openapi": "3.1.0",
@@ -1968,7 +1971,7 @@ def test_ref_example(backend: str) -> None:
 
 
 @_BACKEND
-def test_ref_unresolvable_returns_empty(backend: str) -> None:
+def test_ref_unresolvable_returns_empty(*, backend: str) -> None:
     """Unresolvable $ref returns empty body."""
     spec = {
         "openapi": "3.0.0",
