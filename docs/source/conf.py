@@ -41,6 +41,7 @@ release: str = ".".join(
 )
 
 extensions = [
+    "sphinx.ext.coverage",
     "myst_parser",
     "sphinx_copybutton",
     "sphinx.ext.autodoc",
@@ -117,3 +118,5 @@ rst_prolog = f"""
 .. |github-owner| replace:: adamtheturtle
 .. |github-repository| replace:: openapi-mock
 """
+
+coverage_modules = ["openapi_mock"]
