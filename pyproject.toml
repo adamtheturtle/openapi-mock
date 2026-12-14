@@ -96,8 +96,9 @@ fallback_version = "0.0.0"
 [tool.ruff]
 target-version = "py313"
 line-length = 88
-lint.extend-select = [ "ANN", "C901", "ERA001", "PGH003", "PYI" ]
+lint.extend-select = [ "ANN", "C901", "ERA001", "PGH003", "PYI", "S101" ]
 lint.explicit-preview-rules = true
+lint.per-file-ignores."tests/*.py" = [ "S101" ]
 lint.unfixable = [ "ERA001" ]
 lint.external = [ "NOD" ]
 lint.flake8-tidy-imports.banned-api."operator.attrgetter".msg = "operator.attrgetter is banned: use a lambda instead."
